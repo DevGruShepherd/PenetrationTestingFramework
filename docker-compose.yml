@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pentest-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Backend:/app
+      - ./reports:/app/reports
+    environment:
+      - DATABASE_URL=sqlite:///./scans.db
+      - DEBUG=true
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Optional: OWASP Juice Shop for testing
+  vulnerable-app:
+    image: bkimminich/juice-shop:latest
+    container_name: juice-shop
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+
+volumes:
+  scans_db:
+
+
